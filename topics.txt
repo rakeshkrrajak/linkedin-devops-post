@@ -1,0 +1,71 @@
+Designing reliable CI/CD pipelines with clear failure boundaries
+Terraform state locking and safe recovery from interrupted applies
+Kubernetes readiness probes versus liveness probes
+GitOps drift detection with Argo CD
+Building useful service-level objectives from user journeys
+Choosing actionable Datadog monitors instead of noisy alerts
+Using DORA metrics without turning them into individual performance targets
+Generating and verifying software bills of materials in CI
+Writing incident postmortems that produce measurable follow-up work
+Platform engineering golden paths that preserve team autonomy
+Feature flag cleanup and ownership practices
+Safe blue-green deployments for database-backed services
+Canary releases with explicit rollback thresholds
+Secrets management and short-lived credentials in pipelines
+FinOps habits for finding idle cloud resources
+Hardening Docker images with minimal base images and non-root users
+Helm chart values that stay understandable across environments
+Pipeline caching strategies that do not reuse stale artifacts
+Trunk-based development with small, reversible changes
+Chaos engineering experiments with a specific hypothesis
+Reducing flaky tests through deterministic test data
+Dependency update automation with controlled rollout windows
+OIDC federation for cloud credentials in GitHub Actions
+Kubernetes resource requests and limits based on observed usage
+Autoscaling workloads without hiding capacity problems
+Kubernetes network policies as an explicit service boundary
+Managing Kubernetes upgrades with staged compatibility checks
+Terraform module versioning and backwards-compatible interfaces
+Policy as code for infrastructure pull requests
+Detecting and preventing configuration drift across cloud accounts
+Using deployment markers to connect releases to observability data
+Tracing a request across asynchronous services
+Making alert runbooks useful during a high-pressure incident
+Reducing mean time to recovery with tested rollback paths
+Separating deployment frequency from change failure rate
+Supply-chain security checks that developers can act on
+Container image signing and verification before deployment
+Protecting CI runners from untrusted pull request code
+Least-privilege permissions for GitHub Actions workflows
+Managing database schema changes with expand-and-contract migrations
+Zero-downtime deployments for stateful services
+Service ownership metadata that improves incident routing
+Internal developer portals that surface operational readiness
+Using Backstage templates to standardize safe service setup
+Progressive delivery with Argo Rollouts
+Kubernetes pod disruption budgets during maintenance
+Graceful shutdown and connection draining for container workloads
+Build reproducibility and artifact provenance
+Monitoring queue depth and consumer lag
+Capacity planning with saturation and latency signals
+Separating application logs from security audit events
+Structured logging fields that make investigations faster
+Testing disaster recovery with realistic recovery objectives
+Cloud cost allocation tags that teams actually maintain
+Reducing build times without sacrificing test coverage
+Managing environment parity without copying production secrets
+Approaches to ephemeral preview environments
+Incident response drills for deployment failures
+Measuring SLO error budgets and deciding when to pause releases
+Using immutable artifacts from build through production
+# AIOps and cloud
+Replacing static alert thresholds with anomaly detection without losing trust
+Correlating alerts into one incident before paging on-call
+Using an LLM to summarise an incident timeline from logs, traces and deploy events
+Keeping a human approval step in automated remediation
+Predictive autoscaling on Kubernetes from historical traffic patterns
+Tagging standards that make observability and cost data usable
+Attributing cloud and AI inference costs to teams
+Landing zones and guardrails for multi-account AWS and Azure
+Choosing between AKS, EKS and serverless for a new workload
+Measuring MTTR and alert noise before and after an AIOps rollout

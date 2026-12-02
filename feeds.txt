@@ -1,0 +1,13 @@
+# unreachable/invalid: returned HTTP 403 from this box
+# https://devops.com/feed/
+https://thenewstack.io/blog/feed/
+https://www.cncf.io/feed/
+https://kubernetes.io/feed.xml
+https://aws.amazon.com/blogs/devops/feed/
+https://devblogs.microsoft.com/devops/feed/
+https://www.hashicorp.com/blog/feed.xml
+https://github.blog/changelog/feed/
+https://about.gitlab.com/atom.xml
+https://feed.infoq.com/devops/
+# unreachable/invalid: timed out from this box
+# https://hnrss.org/newest?q=devops+OR+kubernetes&points=50

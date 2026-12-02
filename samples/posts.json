@@ -1,0 +1,82 @@
+{
+  "author": "Rakesh Kumar",
+  "role": "Lead DevOps & Cloud Architect",
+  "generated_at": "2026-12-02 (sample)",
+  "posts": [
+    {
+      "theme": "observability",
+      "kind": "topic",
+      "topic": "Tracing a request across asynchronous services",
+      "text": "A trace that stops at the message queue is only half a trace.\n\nMost teams get distributed tracing working for HTTP calls, then lose the thread the moment a request goes through Kafka, SQS or a background job. The consumer starts a brand-new trace and the incident timeline breaks in two.\n\nWhat fixed it for us:\n- Put the W3C traceparent into the message headers when you publish, not just into HTTP headers.\n- On the consumer side, extract it and start a span linked to the producer span, rather than a fresh root.\n- Record queue wait time as its own span attribute. \"Slow processing\" is often just a long time sitting in the queue.\n- Add the message ID and partition to the span so you can jump from a trace to the exact event.\n- Test it: publish one message in staging and confirm a single trace ID shows up end to end.\n\nOnce this is in place, \"where did the time go?\" becomes a five-minute question instead of a war room.\n\nHow are you carrying trace context through your queues today?\n\n#DevOps #Observability #OpenTelemetry #DistributedTracing #SRE",
+      "source": null,
+      "image": {
+        "title": "A trace that stops at the queue is half a trace",
+        "points": [
+          "Carry W3C traceparent in message headers",
+          "Link consumer spans to the producer span",
+          "Record queue wait time as its own attribute"
+        ]
+      }
+    },
+    {
+      "theme": "aiops",
+      "kind": "news",
+      "topic": "CNCF: AI agent mitigating Kubernetes threats with Falco and Kyverno",
+      "text": "An AI agent that turns a runtime security alert into a merge request is the kind of AIOps I can get behind.\n\nThe CNCF post describes chaining Falco runtime detection to an agent that proposes a Kyverno policy fix. The fix arrives as a merge request instead of a change pushed straight to the cluster. The key design choice is that the agent writes the fix but a human still reviews and merges it.\n\nWhy it matters: Kubernetes workloads are created and replaced every few minutes, so manual triage of every runtime alert doesn't scale. Routing the remediation through Git keeps the audit trail, review and rollback you already trust.\n\nOne thing to watch: an agent that writes admission policies can also block legitimate workloads. Before trusting it, run the policies it generates in audit mode first, and track how many of its MRs you reject.\n\nWould you let an agent open policy MRs against your clusters, or is that a step too far?\n\n#AIOps #Kubernetes #DevSecOps #Falco #Kyverno",
+      "source": "https://www.cncf.io/blog/2026/11/30/from-runtime-alert-to-merge-request-an-ai-agent-that-mitigates-kubernetes-threats-with-falco-and-kyverno/",
+      "image": {
+        "title": "From runtime alert to merge request",
+        "points": [
+          "Falco detects, an AI agent drafts the Kyverno fix",
+          "Fix lands as a merge request, a human merges",
+          "Start generated policies in audit mode"
+        ]
+      }
+    },
+    {
+      "theme": "kubernetes",
+      "kind": "topic",
+      "topic": "Reducing mean time to recovery with tested rollback paths",
+      "text": "A rollback you have never tested is a hope, not a plan.\n\nWhen a bad release goes out, MTTR is mostly decided before the incident starts. It depends on whether going back is one boring command or a nervous improvisation.\n\nThings that make rollback fast in practice:\n- Keep the previous artifact immutable and still deployable. Don't rebuild an old tag under pressure.\n- Make database migrations backward compatible (expand, then contract), so the old version can still run against the new schema.\n- Script the rollback in the same pipeline as the deploy, e.g. `helm rollback` or re-pointing to the last good image digest.\n- Rehearse it: roll back a real staging release every sprint and time it.\n- Decide ahead of time what signal triggers a rollback (error rate, p99 latency), so nobody debates it at 2 a.m.\n\nFeature fixes can wait until the system is stable again. Rollback first, investigate second.\n\nWhen did your team last practise a rollback on purpose?\n\n#DevOps #SRE #IncidentManagement #ContinuousDelivery #Kubernetes",
+      "source": null,
+      "image": {
+        "title": "An untested rollback is a hope, not a plan",
+        "points": [
+          "Keep the last good artifact immutable",
+          "Expand-and-contract database migrations",
+          "Rehearse and time a rollback every sprint"
+        ]
+      }
+    },
+    {
+      "theme": "cloud",
+      "kind": "news",
+      "topic": "The New Stack: attributing AWS AI spend",
+      "text": "If three AI agents share one IAM role, your cloud bill can't tell you which one is expensive.\n\nThe New Stack points out that since April, AWS can charge Bedrock inference to an IAM user or role, so Cost Explorer can break the spend down by identity. That only helps if the identities are designed with cost in mind.\n\nMy take: this is old FinOps advice applied to a new workload. Shared credentials were already a security smell. With pay-per-token AI agents they also become a cost black box.\n\nSomething concrete to try this week:\n- Give each agent or workload its own IAM role instead of a shared one.\n- Tag those roles with team and service so costs roll up cleanly.\n- Set a budget alert per role, not just per account.\n\nThat is a small IAM change that pays off in both security reviews and cost reviews.\n\nHow are you attributing AI inference costs across teams today?\n\n#FinOps #AWS #CloudCost #AIOps #IAM",
+      "source": "https://thenewstack.io/attribute-aws-ai-spend/",
+      "image": {
+        "title": "Who ran up the AI bill?",
+        "points": [
+          "One IAM role per agent, never shared",
+          "Tag roles with team and service",
+          "Budget alerts per role, not per account"
+        ]
+      }
+    },
+    {
+      "theme": "security",
+      "kind": "topic",
+      "topic": "Supply-chain security checks that developers can act on",
+      "text": "A security scan that produces 400 findings produces zero fixes.\n\nSupply-chain checks in CI often fail for a human reason: developers get a wall of CVEs with no clear next step, so they learn to ignore the red X.\n\nWhat makes these checks actionable:\n- Fail the build only on what is fixable and reachable, e.g. a critical CVE with a patched version available. Report the rest without blocking.\n- Show the exact upgrade in the PR comment: package, current version, fixed version.\n- Generate an SBOM on every build and keep it with the artifact, so \"are we affected?\" takes minutes, not days.\n- Verify signatures or provenance for base images before they reach the registry.\n- Give every exception an owner and an expiry date. Permanent ignore lists rot.\n\nThe goal isn't zero findings. It's a short list that someone actually closes every week.\n\nWhat's the one supply-chain check your developers actually trust?\n\n#DevSecOps #SupplyChainSecurity #SBOM #CICD #DevOps",
+      "source": null,
+      "image": {
+        "title": "400 findings = zero fixes",
+        "points": [
+          "Block only fixable, reachable criticals",
+          "Show the exact upgrade in the PR",
+          "Every exception gets an owner and expiry"
+        ]
+      }
+    }
+  ]
+}
