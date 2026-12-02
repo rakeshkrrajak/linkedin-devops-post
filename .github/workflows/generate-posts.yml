@@ -16,7 +16,6 @@ on:
 
 permissions:
   contents: read
-  models: read
 
 jobs:
   generate:
@@ -29,7 +28,8 @@ jobs:
       - name: Generate post options page
         run: python scripts/generate.py
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_ENDPOINT: ${{ vars.AI_ENDPOINT }}
           COUNT: ${{ inputs.count }}
           TOPIC: ${{ inputs.topic }}
           MODEL: ${{ vars.MODEL }}
