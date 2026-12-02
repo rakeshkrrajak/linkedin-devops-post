@@ -32,7 +32,8 @@ class GenerateTests(TestCase):
 
     def test_main_writes_escaped_page(self):
         with tempfile.TemporaryDirectory() as out, patch.dict(
-            os.environ, {"GITHUB_TOKEN": "FAKE-TOKEN", "COUNT": "5", "OUTPUT_DIR": out, "TOPIC": ""}
+            os.environ, {"AI_API_KEY": "FAKE-KEY", "AI_ENDPOINT": "https://example.openai.azure.com/openai/v1/chat/completions",
+             "MODEL": "gpt-4o-mini", "COUNT": "5", "OUTPUT_DIR": out, "TOPIC": ""}
         ), patch.object(generate, "collect_fresh_articles", return_value=[]), patch.object(
             generate, "generate_text", return_value=REPLY
         ):
@@ -40,3 +41,11 @@ class GenerateTests(TestCase):
             html = open(os.path.join(out, "index.html"), encoding="utf-8").read()
             self.assertEqual(html.count('class="post"'), 5)
             self.assertNotIn("<b>line</b>", html)
+
+    def test_azure_endpoint_uses_api_key_header(self):
+        from scripts import draft
+        reply = {"choices": [{"message": {"content": "ok"}}]}
+        with patch("scripts.draft.request_json", return_value=(200, reply, {})) as req:
+            draft.generate_text("s", "u", "FAKE-KEY", url="https://x.openai.azure.com/openai/v1/chat/completions")
+        self.assertEqual(req.call_args.kwargs["headers"]["api-key"], "FAKE-KEY")
+        self.assertNotIn("Authorization", req.call_args.kwargs["headers"])

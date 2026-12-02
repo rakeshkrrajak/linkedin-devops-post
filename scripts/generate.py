@@ -9,16 +9,18 @@ import sys
 
 try:
     from .draft import (
-        DEFAULT_MODEL, NEWS_SYSTEM_PROMPT, TOPIC_SYSTEM_PROMPT,
+        NEWS_SYSTEM_PROMPT, TOPIC_SYSTEM_PROMPT,
         generate_text, load_feeds, load_topics,
     )
+    from .common import APIError
     from .feeds import collect_fresh_articles
     from .render import THEMES, render_page
 except ImportError:
     from draft import (
-        DEFAULT_MODEL, NEWS_SYSTEM_PROMPT, TOPIC_SYSTEM_PROMPT,
+        NEWS_SYSTEM_PROMPT, TOPIC_SYSTEM_PROMPT,
         generate_text, load_feeds, load_topics,
     )
+    from common import APIError
     from feeds import collect_fresh_articles
     from render import THEMES, render_page
 
@@ -73,15 +75,16 @@ def plan_jobs(count, topic_override, topics, articles):
 
 
 def main():
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if not token:
-        print("GITHUB_TOKEN is required", file=sys.stderr)
+    token = os.environ.get("AI_API_KEY", "").strip()
+    endpoint = os.environ.get("AI_ENDPOINT", "").strip()
+    model = os.environ.get("MODEL", "").strip()
+    if not token or not model or not endpoint.startswith("https://"):
+        print("AI_API_KEY secret, MODEL variable and an https:// AI_ENDPOINT variable are required", file=sys.stderr)
         return 1
     count = int(os.environ.get("COUNT") or 5)
     if not 1 <= count <= 10:
         print("COUNT must be between 1 and 10", file=sys.stderr)
         return 1
-    model = os.environ.get("MODEL") or DEFAULT_MODEL
     topic_override = (os.environ.get("TOPIC") or "").strip()[:200]
     articles = [] if topic_override else collect_fresh_articles(load_feeds())
 
@@ -89,7 +92,10 @@ def main():
     for kind, prompt, topic, source in plan_jobs(count, topic_override, load_topics(), articles):
         system = (NEWS_SYSTEM_PROMPT if kind == "news" else TOPIC_SYSTEM_PROMPT) + JSON_INSTRUCTIONS
         try:
-            post = parse_response(generate_text(system, prompt, token, model=model))
+            post = parse_response(generate_text(system, prompt, token, model=model, url=endpoint))
+        except APIError as exc:
+            print(f"Warning: skipping '{topic[:60]}': {exc}: {exc.body[:300]}", file=sys.stderr)
+            continue
         except Exception as exc:
             print(f"Warning: skipping '{topic[:60]}': {type(exc).__name__}: {exc}", file=sys.stderr)
             continue

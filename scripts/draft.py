@@ -6,7 +6,7 @@ import argparse
 import json
 import os
 import sys
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 try:
     from .common import APIError, github_headers, request_json
@@ -90,15 +90,16 @@ def select_mode(override=None, current_date=None):
     return "news" if current_date.toordinal() % 2 == 0 else "topic"
 
 
-def generate_text(system_prompt, user_prompt, token, model=DEFAULT_MODEL):
+def generate_text(system_prompt, user_prompt, token, model=DEFAULT_MODEL, url=MODELS_URL):
+    # Azure OpenAI / AI Foundry keys go in "api-key"; OpenAI-compatible APIs use a bearer token.
+    if (urlsplit(url).hostname or "").endswith(".azure.com"):
+        auth = {"api-key": token}
+    else:
+        auth = {"Authorization": f"Bearer {token}"}
     _, response, _ = request_json(
         "POST",
-        MODELS_URL,
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "Content-Type": "application/json",
-        },
+        url,
+        headers={**auth, "Content-Type": "application/json"},
         body={
             "model": model,
             "messages": [

@@ -5,11 +5,18 @@ A Python 3.11, standard-library-only GitHub Actions workflow that writes several
 ## Setup
 
 1. Push this project to a **private** repository under your personal GitHub account.
-2. Optional repository variables (**Settings → Secrets and variables → Actions → Variables**):
-   - `AUTHOR_NAME` and `AUTHOR_ROLE`: shown on the page and image cards.
-   - `MODEL`: GitHub Models model ID (default `openai/gpt-4o-mini`).
+2. Pick an AI provider with an OpenAI-compatible chat completions API (GitHub Models was retired on 30 July 2026). In **Settings → Secrets and variables → Actions** add:
+   - Secret `AI_API_KEY`: the provider's API key.
+   - Variable `AI_ENDPOINT`: the full chat completions URL.
+   - Variable `MODEL`: the model name (for Azure, the deployment name).
 
-The workflow uses the built-in `GITHUB_TOKEN` with `models: read` to call GitHub Models; no other secret is required.
+   | Provider | `AI_ENDPOINT` | Example `MODEL` |
+   |---|---|---|
+   | Azure OpenAI / AI Foundry | `https://<resource>.openai.azure.com/openai/v1/chat/completions` | your deployment name |
+   | Google Gemini (free tier) | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` | `gemini-2.5-flash` |
+   | OpenAI | `https://api.openai.com/v1/chat/completions` | `gpt-4o-mini` |
+
+3. Optional variables `AUTHOR_NAME` and `AUTHOR_ROLE`: shown on the page and image cards.
 
 ## Use
 
